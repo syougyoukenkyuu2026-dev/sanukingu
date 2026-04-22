@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>讃岐おもちゃ美術館 SNS投稿アシスタント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;background:#f5f5f0;min-height:100vh;padding:1rem}
+.container{max-width:600px;margin:0 auto}
+
+.app-header{background:#1D9E75;border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:12px}
+.app-header .icon{font-size:28px}
+.app-header h1{color:#fff;font-family:'Zen Maru Gothic',sans-serif;font-size:17px;font-weight:700;line-height:1.3}
+.app-header p{color:rgba(255,255,255,0.85);font-size:12px;margin-top:2px}
+
+.step-bar{display:flex;margin-bottom:1.25rem;border-radius:10px;overflow:hidden;border:1px solid #ddd;background:#fff}
+.step{flex:1;padding:.6rem .25rem;text-align:center;font-size:11px;font-weight:500;cursor:pointer;transition:.2s;background:#f8f8f5;color:#888;border-right:1px solid #ddd}
+.step:last-child{border-right:none}
+.step.active{background:#1D9E75;color:#fff}
+.step.done{background:#E1F5EE;color:#085041}
+.step-num{display:block;font-size:15px;margin-bottom:2px}
+
+.card{background:#fff;border:1px solid #e8e8e0;border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:13px;font-weight:500;color:#666;margin-bottom:.75rem;display:flex;align-items:center;gap:6px}
+
+label{font-size:13px;font-weight:500;color:#333;display:block;margin-bottom:5px}
+textarea,input[type=text],select{width:100%;border-radius:8px;border:1px solid #ddd;padding:.55rem .75rem;font-size:14px;font-family:'Noto Sans JP',sans-serif;background:#fff;color:#333;resize:vertical;transition:.15s;-webkit-appearance:none;appearance:none}
+textarea:focus,input:focus,select:focus{outline:none;border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,.12)}
+textarea{min-height:100px;line-height:1.7}
+
+.upload-zone{border:2px dashed #ccc;border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;transition:.2s;background:#fafaf7}
+.upload-zone:hover{border-color:#1D9E75;background:#E1F5EE}
+.upload-zone p{font-size:13px;color:#888;margin-top:.4rem}
+.upload-zone .big{font-size:32px}
+
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:.75rem}
+.photo-thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid #ddd}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-thumb .del{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:.7rem 1.25rem;border-radius:9px;font-size:14px;font-weight:500;font-family:'Noto Sans JP',sans-serif;cursor:pointer;border:1px solid #ddd;background:#fff;color:#333;transition:.15s;-webkit-appearance:none}
+.btn:hover{background:#f5f5f0}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.btn-primary:hover{background:#0F6E56;border-color:#0F6E56}
+.btn-full{width:100%;margin-top:.75rem}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-row{display:flex;gap:.5rem;margin-top:.75rem}
+.btn-row .btn{flex:1}
+
+.generated-text{background:#fafaf7;border-radius:8px;padding:1rem;font-size:14px;line-height:1.8;white-space:pre-wrap;border:1px solid #e8e8e0;color:#333;min-height:80px}
+.char-count{font-size:11px;color:#999;text-align:right;margin-top:3px}
+.edit-note{font-size:12px;color:#999;margin-top:.4rem}
+
+.risk-badge{display:inline-flex;align-items:center;gap:5px;padding:.3rem .8rem;border-radius:20px;font-size:12px;font-weight:500}
+.risk-low{background:#EAF3DE;color:#3B6D11}
+.risk-mid{background:#FAEEDA;color:#854F0B}
+.risk-high{background:#FCEBEB;color:#A32D2D}
+
+.risk-item{display:flex;gap:8px;padding:.6rem .75rem;border-radius:8px;margin-bottom:.5rem;font-size:13px;border:1px solid #e8e8e0;align-items:flex-start;line-height:1.5}
+.risk-item.ok{background:#fafaf7}
+.risk-item.warn{background:#FAEEDA;border-color:#FAC775}
+.risk-item.danger{background:#FCEBEB;border-color:#F7C1C1}
+.risk-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+
+.instagram-preview{border:1px solid #e8e8e0;border-radius:14px;overflow:hidden;background:#fff}
+.ig-header{background:#fafaf7;padding:.75rem 1rem;display:flex;align-items:center;gap:8px;border-bottom:1px solid #e8e8e0}
+.ig-avatar{width:34px;height:34px;border-radius:50%;background:#1D9E75;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+.ig-name{font-size:13px;font-weight:500;color:#333}
+.ig-sub{font-size:11px;color:#888}
+.ig-image{background:#f0f0ec;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:48px;max-height:260px;overflow:hidden}
+.ig-image img{width:100%;height:100%;object-fit:cover}
+.ig-caption{padding:.85rem 1rem;font-size:13px;line-height:1.75;white-space:pre-wrap;color:#333}
+
+.info-box{background:#f0f9f5;border:1px solid #9FE1CB;border-radius:10px;padding:.85rem 1rem;font-size:13px;color:#085041;line-height:1.75}
+.info-box ol{padding-left:1.2rem;margin-top:.4rem;color:#0F6E56}
+
+.section-gap{margin-top:1rem}
+.page{display:none}
+.page.active{display:block}
+
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:.6rem 1.2rem;border-radius:30px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- GAS_URLは下のメインscriptタグの中で設定します -->
+
+<div class="app-header">
+  <span class="icon">🧸</span>
+  <div>
+    <h1>讃岐おもちゃ美術館 SNS投稿アシスタント</h1>
+    <p>エピソードを入力して、インスタグラム投稿文を自動生成します</p>
+  </div>
+</div>
+
+<div class="step-bar">
+  <div class="step active" id="s1"><span class="step-num">①</span>入力</div>
+  <div class="step" id="s2"><span class="step-num">②</span>生成・確認</div>
+  <div class="step" id="s3"><span class="step-num">③</span>投稿準備</div>
+</div>
+
+<!-- PAGE 1 入力 -->
+<div class="page active" id="page1">
+  <div class="card">
+    <div class="card-title">📝 エピソード入力</div>
+    <label>今日のエピソード・出来事</label>
+    <textarea id="episode" placeholder="例：広島から来た女の子がペンチの使い方を一回で覚えて、ご家族もびっくりしていました！" rows="5"></textarea>
+    <div class="section-gap"></div>
+    <label>カテゴリ</label>
+    <select id="category">
+      <option value="workshop">ワークショップ</option>
+      <option value="staff">スタッフ・館内の様子</option>
+      <option value="visitor">来館者のエピソード</option>
+      <option value="event">イベント・お知らせ</option>
+      <option value="toy">おもちゃ・展示紹介</option>
+      <option value="seasonal">季節・装飾</option>
+    </select>
+    <div class="section-gap"></div>
+    <label>ハッシュタグに含めたいキーワード（任意）</label>
+    <input type="text" id="keywords" placeholder="例：積み木、けん玉、GW">
+  </div>
+
+  <div class="card">
+    <div class="card-title">📷 写真アップロード（最大4枚）</div>
+    <div class="upload-zone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+      <div class="big">📸</div>
+      <p>タップまたはクリックで写真を追加</p>
+      <p style="font-size:11px">JPG / PNG 対応 ・ 最大4枚</p>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)">
+    <div class="photo-grid" id="photoGrid"></div>
+  </div>
+
+  <button class="btn btn-primary btn-full" onclick="goToGen()">
+    ✨ 文章を生成する
+  </button>
+</div>
+
+<!-- PAGE 2 生成・確認 -->
+<div class="page" id="page2">
+  <div class="card">
+    <div class="card-title">✍️ 生成された投稿文</div>
+    <div id="generatedText" class="generated-text">生成中...</div>
+    <p class="char-count" id="charCount"></p>
+    <p class="edit-note">下の「編集する」ボタンで修正できます</p>
+    <div id="editArea" style="display:none;margin-top:.75rem">
+      <label>文章を編集</label>
+      <textarea id="editText" rows="10" oninput="syncEdit()"></textarea>
+    </div>
+    <button class="btn btn-full" id="editBtn" onclick="toggleEdit()">✏️ 編集する</button>
+  </div>
+
+  <div class="card" id="riskCard">
+    <div class="card-title">🔍 炎上リスク分析</div>
+    <div id="riskContent" style="text-align:center;padding:1rem;color:#999;font-size:13px">分析中...</div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="goPage(1)">← 戻る</button>
+    <button class="btn btn-primary" onclick="goPage(3)" id="previewBtn" disabled>投稿準備へ →</button>
+  </div>
+</div>
+
+<!-- PAGE 3 投稿準備 -->
+<div class="page" id="page3">
+  <div class="card">
+    <div class="card-title">📱 Instagramプレビュー</div>
+    <div class="instagram-preview">
+      <div class="ig-header">
+        <div class="ig-avatar">讃</div>
+        <div>
+          <div class="ig-name">讃岐おもちゃ美術館</div>
+          <div class="ig-sub">@sanuki_toy_museum</div>
+        </div>
+      </div>
+      <div class="ig-image" id="igImage"><span>🖼️</span></div>
+      <div class="ig-caption" id="igCaption"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚀 投稿手順</div>
+    <div class="info-box">
+      テキストと写真をコピー・保存して、Instagramアプリから投稿してください。
+      <ol>
+        <li>「テキストをコピー」→ Instagramのキャプション欄に貼り付け</li>
+        <li>「写真を保存」→ カメラロールから選択して投稿</li>
+      </ol>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="copyText()">📋 テキストをコピー</button>
+      <button class="btn" onclick="savePhotos()">💾 写真を保存</button>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="goPage(1);resetAll()">🔄 新しい投稿を作る</button>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="goPage(2)">← 戻る</button>
+  </div>
+</div>
+
+</div><!-- /container -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ★★★ここにGASのURLを貼り付けてください★★★
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzc2rsnsS2Gp0YRqU5xyTm8wmmTbfMgxF121rRh5suEhfktJah4bU0xharKomj1UtCW/exec';
+// ★★★ここまで★★★
+
+let photos = [];
+let generatedCaption = '';
+let isEditing = false;
+
+const SAMPLE_POSTS = `参考投稿例：
+1.「3月より東雲カラーになった大人気の積み木カプラ！来館者さんもおもちゃ学芸員さんも楽しく遊んでくれています☺️ GW何しよう？と考え中の方はぜひ讃岐おもちゃ美術館へ🧸大人の方のみでも大歓迎です🌟」
+2.「最近5連とめけんを練習中のスタッフ！ついに4連まで達成しました👏 けん玉名人のスタッフふじいさんがだまっていません🤭 5連成功者の方には認定証をお渡しします✨」
+3.「広島からお越しの女の子は、ペンチの使い方が1回目と2回目では別人級に上達！その姿にご家族もびっくりでしたね☺️ 平日ワークショップは100円で体験できます！」
+4.「シンボルツリーの飾りが春仕様になりました🌼 カラフルな鳥たちの中には、ナナクサインコのそっくりさんも❣️ お子さま向けの施設と思われる方も多いですが、大人だけ、おひとりさまも大歓迎❣️」`;
+
+const CAT_LABELS = {
+  workshop:'ワークショップ', staff:'スタッフ・館内の様子',
+  visitor:'来館者のエピソード', event:'イベント・お知らせ',
+  toy:'おもちゃ・展示紹介', seasonal:'季節・装飾'
+};
+
+function goPage(n) {
+  document.querySelectorAll('.page').forEach((p, i) => p.classList.toggle('active', i === n - 1));
+  document.querySelectorAll('.step').forEach((s, i) => {
+    s.classList.remove('active', 'done');
+    if (i === n - 1) s.classList.add('active');
+    else if (i < n - 1) s.classList.add('done');
+  });
+  window.scrollTo(0, 0);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function handleFiles(files) {
+  for (const f of files) {
+    if (photos.length >= 4) break;
+    if (!f.type.startsWith('image/')) continue;
+    photos.push({ url: URL.createObjectURL(f), file: f });
+  }
+  renderPhotos();
+}
+
+function renderPhotos() {
+  const grid = document.getElementById('photoGrid');
+  grid.innerHTML = '';
+  photos.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'photo-thumb';
+    div.innerHTML = `<img src="${p.url}"><button class="del" onclick="removePhoto(${i})">✕</button>`;
+    grid.appendChild(div);
+  });
+}
+
+function removePhoto(i) { photos.splice(i, 1); renderPhotos(); }
+
+const dropzone = document.getElementById('dropzone');
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.style.borderColor = '#1D9E75'; });
+dropzone.addEventListener('dragleave', () => { dropzone.style.borderColor = ''; });
+dropzone.addEventListener('drop', e => { e.preventDefault(); handleFiles(e.dataTransfer.files); dropzone.style.borderColor = ''; });
+
+async function callGAS(messages) {
+  if (!GAS_URL || GAS_URL.includes('ここに')) {
+    throw new Error('GAS_URLが設定されていません。HTMLファイルをメモ帳で開き、「ここにGASのウェブアプリURLを貼り付ける」をGASのURLに書き換えてください。');
+  }
+  const res = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ messages })
+  });
+  if (!res.ok) throw new Error('GASサーバーへの接続に失敗しました');
+  return await res.json();
+}
+
+async function goToGen() {
+  const ep = document.getElementById('episode').value.trim();
+  if (!ep) { alert('エピソードを入力してください'); return; }
+  goPage(2);
+  document.getElementById('generatedText').textContent = '生成中...';
+  document.getElementById('riskContent').innerHTML = '<div style="text-align:center;padding:1rem;color:#999;font-size:13px">分析中...</div>';
+  document.getElementById('previewBtn').disabled = true;
+
+  const cat = CAT_LABELS[document.getElementById('category').value];
+  const kw = document.getElementById('keywords').value;
+
+  const prompt = `あなたは讃岐おもちゃ美術館（香川県）のSNS担当です。
+以下の文体・ルールに従ってInstagramの投稿文を作成してください。
+
+【文体のルール】
+- 絵文字を適度に使い、温かく親しみやすいトーン
+- 施設は「讃岐おもちゃ美術館」と表記
+- 文末は「！」「♪」「🌟」などで明るく締める
+- 大人だけの来館も歓迎する一文を自然に入れる（毎回でなくてよい）
+- ハッシュタグは最後に5〜8個まとめて付ける
+- 改行を効果的に使い、読みやすくする
+- 150〜300文字程度
+
+${SAMPLE_POSTS}
+
+【今回のエピソード】
+カテゴリ：${cat}
+内容：${ep}
+${kw ? 'キーワード：' + kw : ''}
+
+上記のエピソードをもとに、投稿文を1つ作成してください。投稿文のみ出力してください（説明文不要）。`;
+
+  try {
+    const data = await callGAS([{ role: 'user', content: prompt }]);
+    const text = data.content.map(c => c.text || '').join('');
+    generatedCaption = text;
+    document.getElementById('generatedText').textContent = text;
+    document.getElementById('charCount').textContent = text.length + '文字';
+    document.getElementById('editText').value = text;
+    document.getElementById('igCaption').textContent = text;
+    if (photos.length > 0) {
+      document.getElementById('igImage').innerHTML = `<img src="${photos[0].url}">`;
+    }
+    await analyzeRisk(text);
+    document.getElementById('previewBtn').disabled = false;
+  } catch (err) {
+    document.getElementById('generatedText').textContent = '❌ エラー：' + err.message;
+    document.getElementById('riskContent').innerHTML = '<p style="color:#c00;font-size:13px">リスク分析できませんでした</p>';
+  }
+}
+
+async function analyzeRisk(text) {
+  const riskPrompt = `以下のSNS投稿文について炎上リスクを分析してください。
+子ども向け施設（おもちゃ美術館）のInstagram投稿です。
+
+投稿文：
+${text}
+
+以下の観点でチェックし、JSON形式のみで回答してください（説明文・コードブロック不要）：
+{"overall":"low","overall_reason":"総合判定の理由（1文）","checks":[{"label":"チェック項目","status":"ok","comment":"コメント"}]}
+
+チェック項目：個人情報・プライバシー、子どもへの配慮、差別・偏見表現、誇大表現・虚偽、著作権・他社言及、炎上しやすいトピック、表現の適切さ
+statusは ok / warn / danger のいずれか。JSONのみ出力してください。`;
+
+  try {
+    const data = await callGAS([{ role: 'user', content: riskPrompt }]);
+    let raw = data.content.map(c => c.text || '').join('');
+    raw = raw.replace(/```json|```/g, '').trim();
+    renderRisk(JSON.parse(raw));
+  } catch (e) {
+    document.getElementById('riskContent').innerHTML = '<p style="color:#999;font-size:13px">リスク分析に失敗しました</p>';
+  }
+}
+
+function renderRisk(risk) {
+  const levelLabel = { low: '✅ 低リスク', medium: '⚠️ 中リスク', high: '🚨 高リスク' };
+  const levelClass = { low: 'risk-low', medium: 'risk-mid', high: 'risk-high' };
+  const statusIcon = { ok: '✅', warn: '⚠️', danger: '🚨' };
+  const statusClass = { ok: 'ok', warn: 'warn', danger: 'danger' };
+  let html = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem"><span class="risk-badge ${levelClass[risk.overall]}">${levelLabel[risk.overall]}</span><span style="font-size:13px;color:#666">${risk.overall_reason}</span></div>`;
+  for (const c of risk.checks) {
+    html += `<div class="risk-item ${statusClass[c.status]}"><span class="risk-icon">${statusIcon[c.status]}</span><div><span style="font-weight:500">${c.label}</span>：${c.comment}</div></div>`;
+  }
+  document.getElementById('riskContent').innerHTML = html;
+}
+
+function toggleEdit() {
+  isEditing = !isEditing;
+  document.getElementById('editArea').style.display = isEditing ? 'block' : 'none';
+  document.getElementById('editBtn').textContent = isEditing ? '✔ 編集を確定する' : '✏️ 編集する';
+  if (!isEditing) {
+    const t = document.getElementById('editText').value;
+    generatedCaption = t;
+    document.getElementById('generatedText').textContent = t;
+    document.getElementById('charCount').textContent = t.length + '文字';
+    document.getElementById('igCaption').textContent = t;
+  }
+}
+
+function syncEdit() {
+  document.getElementById('igCaption').textContent = document.getElementById('editText').value;
+}
+
+function copyText() {
+  const text = generatedCaption || document.getElementById('igCaption').textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('📋 テキストをコピーしました！'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('📋 テキストをコピーしました！');
+  }
+}
+
+function savePhotos() {
+  if (photos.length === 0) { alert('写真がアップロードされていません'); return; }
+  photos.forEach((p, i) => {
+    const a = document.createElement('a');
+    a.href = p.url; a.download = `post_photo_${i + 1}.jpg`; a.click();
+  });
+  showToast('💾 写真を保存しました！');
+}
+
+function resetAll() {
+  photos = []; generatedCaption = ''; isEditing = false;
+  document.getElementById('episode').value = '';
+  document.getElementById('keywords').value = '';
+  document.getElementById('photoGrid').innerHTML = '';
+  document.getElementById('generatedText').textContent = '生成中...';
+  document.getElementById('editArea').style.display = 'none';
+  document.getElementById('editBtn').textContent = '✏️ 編集する';
+  document.getElementById('igImage').innerHTML = '<span>🖼️</span>';
+  document.getElementById('igCaption').textContent = '';
+}
+</script>
+</body>
